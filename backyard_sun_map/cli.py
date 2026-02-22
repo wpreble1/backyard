@@ -32,17 +32,17 @@ def _parse_local_time(value: str, timezone: str) -> datetime:
     "--step-minutes", default=15, show_default=True, help="Step size in minutes.", type=int
 )
 @click.option(
-    "--height-ft",
+    "--height-in",
     required=True,
     type=float,
-    help="Height above ground to evaluate (feet).",
+    help="Height above ground to evaluate (inches).",
 )
 @click.option(
-    "--grid-resolution-ft",
-    default=0.82,
+    "--grid-resolution-in",
+    default=12.0,
     show_default=True,
     type=float,
-    help="Grid spacing in feet.",
+    help="Grid spacing in inches.",
 )
 @click.option("--output-prefix", required=True, help="Prefix for outputs.")
 @click.option(
@@ -55,8 +55,8 @@ def main(
     start: str,
     end: str,
     step_minutes: int,
-    height_ft: float,
-    grid_resolution_ft: float,
+    height_in: float,
+    grid_resolution_in: float,
     output_prefix: str,
     save_scene_overhead: bool,
 ) -> None:
@@ -70,15 +70,15 @@ def main(
 
     x_grid, y_grid, exposure = run_simulation(
         scene,
-        height_ft=height_ft,
-        grid_res_ft=grid_resolution_ft,
+        height_in=height_in,
+        grid_res_in=grid_resolution_in,
         start=start_dt,
         end=end_dt,
         step_minutes=step_minutes,
         output_prefix=output_prefix,
     )
 
-    heatmap_path = f"{output_prefix}_heatmap_{height_ft}ft.png"
+    heatmap_path = f"{output_prefix}_heatmap_{height_in}in.png"
     plot_heatmap(x_grid, y_grid, exposure, heatmap_path)
     click.echo(f"Heatmap saved to {heatmap_path}")
 

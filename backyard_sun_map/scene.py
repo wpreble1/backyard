@@ -6,7 +6,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 import yaml
 from shapely.geometry import CAP_STYLE, JOIN_STYLE, LineString, Point, Polygon
 
-FENCE_HALF_THICKNESS_FT = 0.164  # ~2 inch thickness treated as thin vertical surface
+FENCE_HALF_THICKNESS_IN = 1.0  # ~1 inch half-thickness (2 inch total)
 
 
 @dataclass
@@ -22,15 +22,16 @@ class Bounds:
     x_max: Optional[float] = None
     y_min: Optional[float] = None
     y_max: Optional[float] = None
-    padding_ft: float = 6.56
+    padding_in: float = 72.0  # Default 6 feet = 72 inches
 
 
 @dataclass
 class SceneObject:
     type: str
     name: str
-    height_ft: float
+    height_in: float
     geometry: Any
+    canopy_base_in: float = 0.0  # For floating objects like tree canopies
     raw: Dict[str, Any] = field(default_factory=dict)
 
 
@@ -41,9 +42,9 @@ class Scene:
     objects: List[SceneObject]
     bounds: Optional[Bounds] = None
 
-    def resolved_bounds(self, default_padding_ft: float = 6.56) -> Tuple[float, float, float, float]:
+    def resolved_bounds(self, default_padding_in: float = 72.0) -> Tuple[float, float, float, float]:
         """Compute bounds using explicit values when provided, otherwise infer from geometry."""
-        padding = self.bounds.padding_ft if self.bounds else default_padding_ft
+        padding = self.bounds.padding_in if self.bounds else default_padding_in
 
         if not self.objects:
             if not self.bounds:
@@ -125,7 +126,7 @@ def _parse_structure(data: Dict[str, Any]) -> SceneObject:
     return SceneObject(
         type=data["type"],
         name=data.get("name", data["type"]),
-        height_ft=float(data["height_ft"]),
+        height_in=float(data["height_in"]),
         geometry=polygon,
         raw=data,
     )
@@ -140,14 +141,14 @@ def _parse_fence(data: Dict[str, Any]) -> SceneObject:
     if line.is_empty:
         raise ValueError(f"Invalid fence polyline for '{data.get('name', '')}'.")
     polygon = line.buffer(
-        FENCE_HALF_THICKNESS_FT,
+        FENCE_HALF_THICKNESS_IN,
         cap_style=CAP_STYLE.flat,
         join_style=JOIN_STYLE.mitre,
     )
     return SceneObject(
         type=data["type"],
         name=data.get("name", data["type"]),
-        height_ft=float(data["height_ft"]),
+        height_in=float(data["height_in"]),
         geometry=polygon,
         raw=data,
     )
@@ -157,23 +158,27 @@ def _parse_tree(data: Dict[str, Any]) -> SceneObject:
     center = data.get("center")
     if not isinstance(center, Sequence) or len(center) != 2:
         raise ValueError("tree requires 'center' as [x, y].")
-    radius = float(data.get("radius_ft", 0.0))
+    radius = float(data.get("radius_in", 0.0))
     if radius <= 0:
-        raise ValueError("tree requires a positive 'radius_ft'.")
-    height = float(data["height_ft"])
+        raise ValueError("tree requires a positive 'radius_in'.")
+    height = float(data["height_in"])
+    # For sphere trees, canopy_base_in represents where the canopy starts
+    # For regular trees, it defaults to 0 (ground level)
+    canopy_base = float(data.get("canopy_base_in", 0.0))
     point = Point(float(center[0]), float(center[1]))
     circle = point.buffer(radius, resolution=32)
     return SceneObject(
         type=data["type"],
         name=data.get("name", data["type"]),
-        height_ft=height,
+        height_in=height,
         geometry=circle,
+        canopy_base_in=canopy_base,
         raw=data,
     )
 
 
 def _parse_object(entry: Dict[str, Any]) -> SceneObject:
-    required = ["type", "height_ft"]
+    required = ["type", "height_in"]
     for key in required:
         if key not in entry:
             raise ValueError(f"Scene object missing required key '{key}'.")
@@ -224,7 +229,7 @@ def load_scene(path: str) -> Scene:
             x_max=bounds_raw.get("x_max"),
             y_min=bounds_raw.get("y_min"),
             y_max=bounds_raw.get("y_max"),
-            padding_ft=float(bounds_raw.get("padding_ft", 6.56)),
+            padding_in=float(bounds_raw.get("padding_in", 72.0)),
         )
 
     objects_raw = raw.get("objects", [])

@@ -78,25 +78,28 @@ def _ray_intersection_distance(
 def is_point_shaded(
     x: float | np.floating,
     y: float | np.floating,
-    z_ft: float | np.floating,
+    z_in: float | np.floating,
     sun_dir: Sequence[float],
     geometry: InternalGeometry,
 ) -> bool:
     """Return True if any object occludes the sun at this point."""
     dx, dy, dz = (float(c) for c in sun_dir)
-    z_val = float(z_ft)
+    z_val = float(z_in)
     if dz <= 0:
         return True
 
     origin = (float(x), float(y))
-    ray_dir = (-dx, -dy)
+    ray_dir = (dx, dy)  # Cast ray toward the sun
     for obj in geometry.objects:
-        if obj.geometry.contains(Point(origin)) and obj.height_ft >= z_val:
-            return True
+        # Check if point is inside object footprint and within its height range
+        if obj.geometry.contains(Point(origin)):
+            if obj.canopy_base_in <= z_val <= obj.height_in:
+                return True
         s = _ray_intersection_distance(obj.geometry, origin, ray_dir)
         if s is None:
             continue
-        z_at_s = z_val - s * dz
-        if 0 <= z_at_s <= obj.height_ft:
+        z_at_s = z_val + s * dz  # Height increases as we move toward the sun
+        # For floating objects (like tree canopies), only shade if ray hits between base and top
+        if obj.canopy_base_in <= z_at_s <= obj.height_in:
             return True
     return False

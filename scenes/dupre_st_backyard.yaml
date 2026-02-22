@@ -1,0 +1,78 @@
+ylocation:
+  latitude: 29.98
+  longitude: -90.08
+  timezone: "America/Chicago"
+
+orientation_deg_cw_from_north: 45
+
+bounds:
+  x_min: null
+  x_max: null
+  y_min: null
+  y_max: null
+  padding_in: 72.0
+
+objects:
+  - type: "structure"
+    name: "neighbor_house"
+    height_in: 144
+    footprint:
+      - [0, 0]
+      - [100, 0]
+      - [100, 100]
+      - [0, 100]
+
+  - type: "fence"
+    name: "west_fence"
+    height_in: 100
+    polyline:
+      - [132, 0]
+      - [132, 604]
+
+  - type: "fence"
+    name: "north_fence"
+    height_in: 108
+    polyline:
+      - [0, 604]
+      - [556, 604]
+
+  - type: "fence"
+    name: "east_fence"
+    height_in: 100
+    polyline:
+      - [456, 0]
+      - [456, 604]
+
+  - type: "structure"
+    name: "troy_shed"
+    height_in: 108
+    footprint:
+      - [480, 422]
+      - [560, 422]
+      - [560, 604]
+      - [480, 604]
+
+  - type: "deck"
+    name: "deck"
+    height_in: 96
+    footprint:
+      - [252, 146]
+      - [442, 146]
+      - [442, 266]
+      - [252, 266]
+
+  - type: "structure"
+    name: "house"
+    height_in: 324
+    footprint:
+      - [168, 0]
+      - [442, 0]
+      - [442, 146]
+      - [168, 146]
+
+  - type: "tree"
+    name: "orange_tree"
+    height_in: 216
+    center: [347, 323]
+    radius_in: 72
+    canopy_base_in: 72 # Floating sphere: canopy starts 72" (6ft) above ground

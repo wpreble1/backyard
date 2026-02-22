@@ -11,19 +11,19 @@ from .solar import compute_solar_positions, generate_times, sun_vector_local
 
 def run_simulation(
     scene: Scene,
-    height_ft: float,
-    grid_res_ft: float,
+    height_in: float,
+    grid_res_in: float,
     start: datetime,
     end: datetime,
     step_minutes: int,
     output_prefix: str,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Run sun/shade simulation using feet units. Returns x_grid, y_grid, exposure_minutes."""
+    """Run sun/shade simulation using inch units. Returns x_grid, y_grid, exposure_minutes."""
     objects = build_objects(scene)
     x_min, x_max, y_min, y_max = scene.resolved_bounds()
 
-    x_grid = np.arange(x_min, x_max + grid_res_ft, grid_res_ft)
-    y_grid = np.arange(y_min, y_max + grid_res_ft, grid_res_ft)
+    x_grid = np.arange(x_min, x_max + grid_res_in, grid_res_in)
+    y_grid = np.arange(y_min, y_max + grid_res_in, grid_res_in)
     exposure = np.zeros((len(y_grid), len(x_grid)), dtype=float)
 
     times = generate_times(start, end, step_minutes, scene.location.timezone)
@@ -37,7 +37,7 @@ def run_simulation(
         )
         for yi, y in enumerate(y_grid):
             for xi, x in enumerate(x_grid):
-                if not is_point_shaded(x, y, height_ft, sun_dir, objects):
+                if not is_point_shaded(x, y, height_in, sun_dir, objects):
                     exposure[yi, xi] += step_minutes
 
     # Ensure output directories exist

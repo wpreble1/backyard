@@ -12,7 +12,7 @@ uv sync
 
 ```bash
 uv run sun_map \
-  --scene scenes/backyard_example.yaml \
+  --scene scenes/dupre_st_backyard.yaml \
   --start "2025-06-21T08:00" \
   --end "2025-06-21T18:00" \
   --step-minutes 15 \
